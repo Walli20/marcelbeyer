@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Market Candidate Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: single narrow column, sticky section nav, paper-first hierarchy. Placeholders are in [brackets]. */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --ink: #16202e;
+  --muted: #5a6677;
+  --line: #dde2ea;
+  --accent: #0f6b66;
+  --accent-ink: #ffffff;
+  --mark: #fff3c4;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161d; --surface: #181f28; --ink: #e8ecf2; --muted: #9aa6b6;
+    --line: #2a3441; --accent: #4fc3b8; --accent-ink: #0b1612; --mark: #3b3513;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161d; --surface: #181f28; --ink: #e8ecf2; --muted: #9aa6b6;
+  --line: #2a3441; --accent: #4fc3b8; --accent-ink: #0b1612; --mark: #3b3513;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 var(--font-body);
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.ph { background: var(--mark); padding: 0 .25em; border-radius: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+header.top { padding: 56px 0 32px; border-bottom: 1px solid var(--line); }
+.hero { display: grid; grid-template-columns: 1fr 160px; gap: 32px; align-items: start; }
+.hero h1 { font: 700 clamp(2rem, 5vw, 2.8rem)/1.1 var(--font-display); margin: 0 0 8px; text-wrap: balance; }
+.hero .role { color: var(--muted); margin: 0 0 16px; font-size: 1.05rem; }
+.hero .status { display: inline-block; font-size: .9rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 2px 12px; margin-bottom: 16px; }
+.portrait { width: 160px; aspect-ratio: 4/5; object-fit: cover; border-radius: 6px; display: block; object-position: 70% center; }
+.contact { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; font-size: .98rem; }
+.contact button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+nav.sections { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav.sections ul { display: flex; gap: 4px 22px; margin: 0; padding: 12px 0; list-style: none; overflow-x: auto; white-space: nowrap; }
+nav.sections a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem; }
+nav.sections a:hover { color: var(--accent); }
+
+section { padding: 40px 0 8px; }
+h2 { font: 600 1.5rem/1.2 var(--font-display); margin: 0 0 20px; }
+h3 { font: 600 1.15rem/1.35 var(--font-display); margin: 0 0 4px; }
+p { margin: 0 0 14px; max-width: 65ch; }
+.meta { color: var(--muted); font-size: .95rem; margin: 0 0 10px; }
+
+.jmp { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 24px; }
+.jmp .label { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 6px; }
+.jmp h3 { font-size: 1.35rem; }
+details.abs { margin: 6px 0 16px; }
+details.abs summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: .95rem; padding: 7px 16px; border-radius: 5px; border: 1px solid var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+
+.list { display: flex; flex-direction: column; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.list li { padding-left: 16px; border-left: 2px solid var(--line); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.tags li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px; font-size: .92rem; }
+
+.refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.ref { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.ref p { margin: 0 0 4px; font-size: .95rem; }
+
+table.teach { width: 100%; border-collapse: collapse; font-size: .96rem; }
+table.teach th, table.teach td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.teach th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+.scroll { overflow-x: auto; }
+
+footer { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+.hint { background: var(--mark); border-radius: 6px; padding: 10px 14px; font-size: .9rem; margin: 20px 0 0; }
+
+@media (max-width: 560px) {
+  .hero { grid-template-columns: 1fr; }
+  .portrait { width: 120px; order: -1; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="status">2026/27 job market candidate</span>
+        <h1>Marcel Beyer</h1>
+        <p class="role">Researcher and Teaching Assistant, Department of Finance, Goethe University Frankfurt</p>
+        <ul class="contact">
+          <li><button type="button" id="copy-mail" aria-label="Copy email address">beyer@finance.uni-frankfurt.de</button> <span id="copied" aria-live="polite"></span></li>
+          <li><a href="#cv">CV (PDF)</a></li>
+          <li><a href="#">Google Scholar</a></li>
+        </ul>
+      </div>
+      <img class="portrait" src="Pic.JPG" alt="Portrait of Marcel">
+    </div>
+</header>
+
+<nav class="sections" aria-label="Sections">
+  <div class="wrap">
+    <ul>
+      <li><a href="#jmp">Job Market Paper</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#teaching">Teaching</a></li>
+      <li><a href="#cv">CV</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="about">
+    <h2>About</h2>
+    <p>I recently completed my PhD at Goethe University Frankfurt. I study how insurers' investment and risk-transfer decisions shape capital markets and financial stability, combining econometrics, machine learning, and quantitative finance.</p>
+    <ul class="tags" aria-label="Research interests">
+      <li>Financial Stability</li>
+      <li>Insurance</li>
+      <li>Capital Markets</li>
+    </ul>
+  </section>
+
+  <section id="jmp">
+    <h2>Job Market Paper</h2>
+    <div class="jmp">
+      <p class="label">Job Market Paper</p>
+      <h3>Determinants of Insurance Distress Recovery</h3>
+      <p class="meta">Last updated June 2026</p>
+      <details class="abs" open>
+        <summary>Abstract</summary>
+        <p>This paper investigates the determinants of distress recovery of insurance companies. I develop three complementary distress definitions capturing market-based signals. To address model uncertainty and heterogeneity across firms and states of the world, I apply a mixture-of-experts framework to these definitions. In the second part, the paper analyzes the determinants of distress recovery. The results show that firm characteristics, capitalization, asset allocation, and macro-economic conditions explain variation in recovery outcomes. Macroeconomic variables matter more for US insurers, whereas European insurers depend more on firm-specific variables. I benchmark competing empirical approaches to assess robustness and predictive performance. The results indicate that generalized linear models provide more accurate rank estimates of the order in which firms recover, while Cox proportional hazard models offer the most precise point estimate of distress duration.</p>
+      </details>
+      <div class="btns">
+        <a class="btn primary" href="https://www.icir.de/fileadmin/user_upload/editors/documents/working_papers/wp_56_distress_recovery.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="research">
+    <h2>Research</h2>
+    <h3 style="margin-bottom:14px">Working papers</h3>
+    <ul class="list">
+      <li>
+        <h3>Forecasting insurance demand</h3>
+        <p class="meta">with Hermann Buslei, Peter Haan, and Alexander Ludwig</p>
+      </li>
+    </ul>
+
+    <h3 style="margin:32px 0 14px">Publications</h3>
+    <ul class="list">
+      <li>
+        <h3>Gambling for market recovery? European insurers' corporate bond investments during market stress</h3>
+        <p class="meta">Journal of Risk and Insurance. Volume 92, Issue 4. pp. 857-908 · <a href="https://doi.org/10.1111/jori.70028" target="_blank" rel="noopener">DOI</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="teaching">
+    <h2>Teaching</h2>
+    <div class="scroll">
+    <table class="teach">
+      <thead><tr><th scope="col">Course</th><th scope="col">Level</th><th scope="col">Years</th><th scope="col">Instructor</th></tr></thead>
+      <tbody>
+        <tr><td>Asset and Liability Management in Insurance Companies</td><td>Master lecture</td><td>2026 – present</td><td>Prof. Dr. Helmut Gruendl</td></tr>
+        <tr><td>Corporate Finance</td><td>Bachelor lecture</td><td>2024 – present</td><td>Prof. Dr. Helmut Gruendl</td></tr>
+        <tr><td>Insurance Economics</td><td>Bachelor lecture</td><td>2022 – 2025</td><td>Dr. Juergen Bierbaum</td></tr>
+        <tr><td>Insurance Technologies</td><td>Master seminar</td><td>2023 – 2024</td><td>Prof. Dr. Hartmut Nickel-Waninger</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="cv">
+    <h2>CV</h2>
+    <h3>Education</h3>
+    <p class="meta">Doctorate in Finance (PhD), Goethe University Frankfurt, 2026<br>M.Sc. Business Administration, Goethe University Frankfurt, 2020<br>B.Sc. Business Administration and Economics, Goethe University Frankfurt, 2017</p>
+    <!-- <h3 style="margin-top:20px">Selected honors and grants</h3>
+    <p class="meta"><span class="ph">[Award or fellowship, Year]</span></p> -->
+    <div class="btns" style="margin-top:16px"><a class="btn primary" href="CV_web.pdf" target="_blank" rel="noopener">Download full CV (PDF)</a></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Marcel Beyer · Goethe University Frankfurt · Last updated November 2026
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-mail');
+  var note = document.getElementById('copied');
+  btn.addEventListener('click', function () {
+    var text = btn.textContent.trim();
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        note.textContent = 'Copied';
+        setTimeout(function () { note.textContent = ''; }, 1800);
+      }, function () { note.textContent = ''; });
+    } catch (e) { note.textContent = ''; }
+  });
+})();
+</script>
+</body>
+</html>
